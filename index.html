@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vue 2 - Demostración Completa de Características</title>
+    <link rel="stylesheet" href="index.css">
+    <!-- Vue 2 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+    <!-- Font Awesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div id="app" class="main-container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="title">
+                <i class="fab fa-vuejs"></i>
+                Vue 2 - Demostración Completa
+            </h1>
+            <p class="subtitle">Explora todas las características principales de Vue.js 2</p>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="navigation">
+            <button 
+                v-for="(section, index) in sections" 
+                :key="index"
+                @click="activeSection = index"
+                :class="['nav-btn', { active: activeSection === index }]"
+            >
+                <i :class="section.icon"></i>
+                {{ section.title }}
+            </button>
+        </nav>
+
+        <!-- Content Sections -->
+        <main class="content">
+            <!-- Sección 1: Interpolación y Data Binding -->
+            <section v-show="activeSection === 0" class="demo-section">
+                <h2><i class="fas fa-exchange-alt"></i> Data Binding e Interpolación</h2>
+                
+                <div class="demo-card">
+                    <h3>Interpolación de Texto</h3>
+                    <p>Mensaje: <strong>{{ message }}</strong></p>
+                    <p>HTML Raw: <span v-html="htmlMessage"></span></p>
+                    <p>JavaScript Expression: <strong>{{ message.split('').reverse().join('') }}</strong></p>
+                </div>
+
+                <div class="demo-card">
+                    <h3>Binding de Atributos</h3>
+                    <input 
+                        type="text" 
+                        v-model="message" 
+                        :placeholder="placeholder"
+                        :disabled="isDisabled"
+                        class="input-field"
+                    >
+                    <button @click="isDisabled = !isDisabled" class="btn btn-secondary">
+                        {{ isDisabled ? 'Habilitar' : 'Deshabilitar' }} Input
+                    </button>
+                </div>
+
+                <div class="demo-card">
+                    <h3>Binding de Clases y Estilos</h3>
+                    <p 
+                        :class="{ 
+                            highlighted: isHighlighted, 
+                            error: hasError,
+                            success: isSuccess 
+                        }"
+                        :style="{ fontSize: fontSize + 'px', color: textColor }"
+                    >
+                        Este texto cambia de estilo dinámicamente
+                    </p>
+                    <div class="controls">
+                        <button @click="isHighlighted = !isHighlighted" class="btn btn-primary">
+                            Toggle Highlight
+                        </button>
+                        <button @click="hasError = !hasError" class="btn btn-danger">
+                            Toggle Error
+                        </button>
+                        <button @click="isSuccess = !isSuccess" class="btn btn-success">
+                            Toggle Success
+                        </button>
+                    </div>
+                    <div class="controls">
+                        <label>Tamaño de fuente: {{ fontSize }}px</label>
+                        <input type="range" v-model="fontSize" min="12" max="32" class="range-input">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección 2: Directivas -->
+            <section v-show="activeSection === 1" class="demo-section">
+                <h2><i class="fas fa-code"></i> Directivas Vue</h2>
+                
+                <div class="demo-card">
+                    <h3>v-if, v-else-if, v-else</h3>
+                    <div class="controls">
+                        <button @click="conditionalType = 'success'" class="btn btn-success">Éxito</button>
+                        <button @click="conditionalType = 'warning'" class="btn btn-warning">Advertencia</button>
+                        <button @click="conditionalType = 'error'" class="btn btn-danger">Error</button>
+                        <button @click="conditionalType = 'info'" class="btn btn-info">Info</button>
+                    </div>
+                    <div class="message-container">
+                        <div v-if="conditionalType === 'success'" class="alert alert-success">
+                            <i class="fas fa-check-circle"></i> ¡Operación exitosa!
+                        </div>
+                        <div v-else-if="conditionalType === 'warning'" class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i> Advertencia: Revisa los datos
+                        </div>
+                        <div v-else-if="conditionalType === 'error'" class="alert alert-error">
+                            <i class="fas fa-times-circle"></i> Error: Algo salió mal
+                        </div>
+                        <div v-else class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> Información general
+                        </div>
+                    </div>
+                </div>
+
+                <div class="demo-card">
+                    <h3>v-show vs v-if</h3>
+                    <div class="controls">
+                        <button @click="showElement = !showElement" class="btn btn-primary">
+                            {{ showElement ? 'Ocultar' : 'Mostrar' }} Elemento
+                        </button>
+                    </div>
+                    <div class="comparison">
+                        <div class="comparison-item">
+                            <h4>Con v-show (CSS display)</h4>
+                            <div v-show="showElement" class="demo-box">
+                                Elemento con v-show
+                            </div>
+                        </div>
+                        <div class="comparison-item">
+                            <h4>Con v-if (DOM removal)</h4>
+                            <div v-if="showElement" class="demo-box">
+                                Elemento con v-if
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="demo-card">
+                    <h3>v-for - Renderizado de Listas</h3>
+                    <div class="list-demo">
+                        <h4>Lista de Tareas</h4>
+                        <div class="input-group">
+                            <input 
+                                v-model="newTask" 
+                                @keyup.enter="addTask"
+                                placeholder="Agregar nueva tarea..."
+                                class="input-field"
+                            >
+                            <button @click="addTask" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Agregar
+                            </button>
+                        </div>
+                        <transition-group name="task" tag="ul" class="task-list">
+                            <li 
+                                v-for="(task, index) in tasks" 
+                                :key="task.id"
+                                :class="['task-item', { completed: task.completed }]"
+                            >
+                                <input 
+                                    type="checkbox" 
+                                    v-model="task.completed"
+                                    class="task-checkbox"
+                                >
+                                <span class="task-text">{{ task.text }}</span>
+                                <button @click="removeTask(index)" class="btn btn-danger btn-small">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </li>
+                        </transition-group>
+                    </div>
+                </div>
+
+                <div class="demo-card">
+                    <h3>v-model - Two-way Data Binding</h3>
+                    <div class="form-demo">
+                        <div class="form-group">
+                            <label>Texto:</label>
+                            <input v-model="formData.text" type="text" class="input-field">
+                            <p>Valor: {{ formData.text }}</p>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Número:</label>
+                            <input v-model.number="formData.number" type="number" class="input-field">
+                            <p>Valor: {{ formData.number }} (Tipo: {{ typeof formData.number }})</p>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Checkbox:</label>
+                            <label class="checkbox-label">
+                                <input v-model="formData.checked" type="checkbox">
+                                <span class="checkmark"></span>
+                                Acepto los términos
+                            </label>
+                            <p>Valor: {{ formData.checked }}</p>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Radio buttons:</label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input v-model="formData.radio" value="opcion1" type="radio">
+                                    <span class="radio-mark"></span>
+                                    Opción 1
+                                </label>
+                                <label class="radio-label">
+                                    <input v-model="formData.radio" value="opcion2" type="radio">
+                                    <span class="radio-mark"></span>
+                                    Opción 2
+                                </label>
+                            </div>
+                            <p>Valor: {{ formData.radio }}</p>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Select:</label>
+                            <select v-model="formData.selected" class="select-field">
+                                <option disabled value="">Selecciona una opción</option>
+                                <option>JavaScript</option>
+                                <option>Vue.js</option>
+                                <option>React</option>
+                                <option>Angular</option>
+                            </select>
+                            <p>Valor: {{ formData.selected }}</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección 3: Computed Properties y Watchers -->
+            <section v-show="activeSection === 2" class="demo-section">
+                <h2><i class="fas fa-calculator"></i> Computed Properties y Watchers</h2>
+                
+                <div class="demo-card">
+                    <h3>Computed Properties</h3>
+                    <div class="calculator-demo">
+                        <div class="input-group">
+                            <label>Número 1:</label>
+                            <input v-model.number="calc.num1" type="number" class="input-field">
+                        </div>
+                        <div class="input-group">
+                            <label>Número 2:</label>
+                            <input v-model.number="calc.num2" type="number" class="input-field">
+                        </div>
+                        <div class="results">
+                            <p><strong>Suma:</strong> {{ sum }}</p>
+                            <p><strong>Multiplicación:</strong> {{ product }}</p>
+                            <p><strong>Resultado formateado:</strong> {{ formattedResult }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="demo-card">
+                    <h3>Computed con Getter y Setter</h3>
+                    <div class="name-demo">
+                        <div class="input-group">
+                            <label>Nombre completo:</label>
+                            <input v-model="fullName" class="input-field">
+                        </div>
+                        <div class="results">
+                            <p><strong>Nombre:</strong> {{ firstName }}</p>
+                            <p><strong>Apellido:</strong> {{ lastName }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="demo-card">
+                    <h3>Watchers</h3>
+                    <div class="watcher-demo">
+                        <div class="input-group">
+                            <label>Buscar:</label>
+                            <input 
+                                v-model="searchQuery" 
+                                placeholder="Escribe para buscar..."
+                                class="input-field"
+                            >
+                        </div>
+                        <div class="search-results">
+                            <p><strong>Resultados de búsqueda:</strong></p>
+                            <ul v-if="searchResults.length">
+                                <li v-for="result in searchResults" :key="result" class="search-result">
+                                    {{ result }}
+                                </li>
+                            </ul>
+                            <p v-else-if="searchQuery" class="no-results">No se encontraron resultados</p>
+                            <p v-else class="no-search">Escribe algo para buscar</p>
+                        </div>
+                        <div class="search-stats">
+                            <p><strong>Búsquedas realizadas:</strong> {{ searchCount }}</p>
+                            <p><strong>Última búsqueda:</strong> {{ lastSearch || 'Ninguna' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección 4: Métodos y Event Handling -->
+            <section v-show="activeSection === 3" class="demo-section">
+                <h2><i class="fas fa-mouse-pointer"></i> Métodos y Manejo de Eventos</h2>
+                
+                <div class="demo-card">
+                    <h3>Event Modifiers</h3>
+                    <div class="event-demo">
+                        <button @click="handleClick" class="btn btn-primary">Click Normal</button>
+                        <button @click.once="handleClickOnce" class="btn btn-secondary">Click Once</button>
+                        <button @click.prevent="handlePreventDefault" class="btn btn-warning">Prevent Default</button>
+                        
+                        <div class="event-area" @click="handleAreaClick">
+                            <p>Área clickeable</p>
+                            <button @click.stop="handleStopPropagation" class="btn btn-info">
+                                Stop Propagation
+                            </button>
+                        </div>
+                        
+                        <div class="event-log">
+                            <h4>Log de Eventos:</h4>
+                            <ul>
+                                <li v-for="(event, index) in eventLog" :key="index">
+                                    {{ event }}
+                                </li>
+                            </ul>
+                            <button @click="clearEventLog" class="btn btn-danger btn-small">
+                                Limpiar Log
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="demo-card">
+                    <h3>Key Modifiers</h3>
+                    <div class="key-demo">
+                        <input 
+                            @keyup.enter="handleEnter"
+                            @keyup.esc="handleEscape"
+                            @keyup.tab="handleTab"
+                            v-model="keyInput"
+                            placeholder="Presiona Enter, Esc o Tab"
+                            class="input-field"
+                        >
+                        <div class="key-combinations">
+                            <input 
+                                @keyup.ctrl.enter="handleCtrlEnter"
+                                @keyup.shift.enter="handleShiftEnter"
+                                v-model="comboInput"
+                                placeholder="Prueba Ctrl+Enter o Shift+Enter"
+                                class="input-field"
+                            >
+                        </div>
+                        <div class="key-log">
+                            <h4>Teclas presionadas:</h4>
+                            <p>{{ keyPressed || 'Ninguna' }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="demo-card">
+                    <h3>Métodos con Parámetros</h3>
+                    <div class="counter-demo">
+                        <div class="counter-display">
+                            <h4>Contador: {{ counter }}</h4>
+                        </div>
+                        <div class="counter-controls">
+                            <button @click="increment(1)" class="btn btn-success">+1</button>
+                            <button @click="increment(5)" class="btn btn-success">+5</button>
+                            <button @click="increment(10)" class="btn btn-success">+10</button>
+                            <button @click="decrement(1)" class="btn btn-danger">-1</button>
+                            <button @click="decrement(5)" class="btn btn-danger">-5</button>
+                            <button @click="resetCounter" class="btn btn-secondary">Reset</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección 5: Componentes -->
+            <section v-show="activeSection === 4" class="demo-section">
+                <h2><i class="fas fa-puzzle-piece"></i> Sistema de Componentes</h2>
+                
+                <div class="demo-card">
+                    <h3>Componentes con Props</h3>
+                    <div class="user-cards">
+                        <user-card
+                            v-for="user in users"
+                            :key="user.id"
+                            :user="user"
+                            @update-user="updateUser"
+                            @delete-user="deleteUser"
+                        ></user-card>
+                    </div>
+                    <button @click="addRandomUser" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i> Agregar Usuario
+                    </button>
+                </div>
+
+                <div class="demo-card">
+                    <h3>Componentes con Slots</h3>
+                    <modal-component v-model="showModal">
+                        <template slot="header">
+                            <h3><i class="fas fa-info-circle"></i> Información Importante</h3>
+                        </template>
+                        
+                        <template slot="body">
+                            <p>Este es un ejemplo de un componente modal que utiliza slots para permitir contenido personalizable.</p>
+                            <p>Los slots son una característica poderosa de Vue que permite la composición de componentes.</p>
+                        </template>
+                        
+                        <template slot="footer">
+                            <button @click="showModal = false" class="btn btn-primary">Entendido</button>
+                        </template>
+                    </modal-component>
+                    
+                    <button @click="showModal = true" class="btn btn-info">
+                        Abrir Modal
+                    </button>
+                </div>
+
+                <div class="demo-card">
+                    <h3>Comunicación entre Componentes</h3>
+                    <div class="communication-demo">
+                        <parent-child-demo></parent-child-demo>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección 6: Transiciones y Animaciones -->
+            <section v-show="activeSection === 5" class="demo-section">
+                <h2><i class="fas fa-magic"></i> Transiciones y Animaciones</h2>
+                
+                <div class="demo-card">
+                    <h3>Transiciones Básicas</h3>
+                    <div class="transition-demo">
+                        <button @click="showTransition = !showTransition" class="btn btn-primary">
+                            {{ showTransition ? 'Ocultar' : 'Mostrar' }} Elemento
+                        </button>
+                        
+                        <transition name="fade">
+                            <div v-show="showTransition" class="transition-box">
+                                <h4>Transición Fade</h4>
+                                <p>Este elemento aparece y desaparece con una transición suave.</p>
+                            </div>
+                        </transition>
+                    </div>
+                </div>
+
+                <div class="demo-card">
+                    <h3>Transiciones de Lista</h3>
+                    <div class="list-transition-demo">
+                        <div class="controls">
+                            <button @click="addItem" class="btn btn-success">Agregar Item</button>
+                            <button @click="removeItem" class="btn btn-danger">Remover Item</button>
+                            <button @click="shuffleItems" class="btn btn-info">Mezclar</button>
+                        </div>
+                        
+                        <transition-group name="list" tag="div" class="animated-list">
+                            <div 
+                                v-for="item in animatedItems" 
+                                :key="item.id"
+                                class="list-item"
+                                :style="{ backgroundColor: item.color }"
+                            >
+                                {{ item.text }}
+                            </div>
+                        </transition-group>
+                    </div>
+                </div>
+
+                <div class="demo-card">
+                    <h3>Animaciones CSS</h3>
+                    <div class="animation-demo">
+                        <button @click="triggerAnimation" class="btn btn-primary">
+                            Activar Animación
+                        </button>
+                        
+                        <transition name="bounce">
+                            <div v-show="showAnimation" class="animation-box">
+                                <i class="fas fa-star"></i>
+                                ¡Animación Bounce!
+                            </div>
+                        </transition>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección 7: Filtros y Directivas Personalizadas -->
+            <section v-show="activeSection === 6" class="demo-section">
+                <h2><i class="fas fa-filter"></i> Filtros y Directivas Personalizadas</h2>
+                
+                <div class="demo-card">
+                    <h3>Filtros</h3>
+                    <div class="filters-demo">
+                        <div class="price-demo">
+                            <h4>Formateo de Precios</h4>
+                            <input v-model.number="price" type="number" step="0.01" class="input-field">
+                            <p><strong>Precio formateado:</strong> {{ price | currency }}</p>
+                            <p><strong>Con símbolo personalizado:</strong> {{ price | currency('€') }}</p>
+                        </div>
+                        
+                        <div class="text-demo">
+                            <h4>Transformación de Texto</h4>
+                            <input v-model="filterText" class="input-field">
+                            <p><strong>Mayúsculas:</strong> {{ filterText | uppercase }}</p>
+                            <p><strong>Primera letra en mayúscula:</strong> {{ filterText | capitalize }}</p>
+                            <p><strong>Invertido:</strong> {{ filterText | reverse }}</p>
+                        </div>
+                        
+                        <div class="date-demo">
+                            <h4>Formateo de Fechas</h4>
+                            <p><strong>Fecha actual:</strong> {{ currentDate | formatDate }}</p>
+                            <p><strong>Fecha relativa:</strong> {{ currentDate | timeAgo }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="demo-card">
+                    <h3>Directivas Personalizadas</h3>
+                    <div class="directives-demo">
+                        <div class="focus-demo">
+                            <h4>Directiva v-focus</h4>
+                            <input v-focus v-model="focusInput" placeholder="Auto-focus" class="input-field">
+                            <p>Este input se enfoca automáticamente al cargar</p>
+                        </div>
+                        
+                        <div class="color-demo">
+                            <h4>Directiva v-color</h4>
+                            <input v-model="directiveColor" placeholder="Escribe un color" class="input-field">
+                            <div v-color="directiveColor" class="color-box">
+                                Caja que cambia de color según el input
+                            </div>
+                        </div>
+                        
+                        <div class="tooltip-demo">
+                            <h4>Directiva v-tooltip</h4>
+                            <button 
+                                v-tooltip="'Este es un tooltip personalizado'"
+                                class="btn btn-info"
+                            >
+                                Hover para ver tooltip
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección 8: Lifecycle Hooks -->
+            <section v-show="activeSection === 7" class="demo-section">
+                <h2><i class="fas fa-sync-alt"></i> Lifecycle Hooks</h2>
+                
+                <div class="demo-card">
+                    <h3>Hooks del Ciclo de Vida</h3>
+                    <div class="lifecycle-demo">
+                        <div class="lifecycle-log">
+                            <h4>Log del Ciclo de Vida:</h4>
+                            <ul class="log-list">
+                                <li v-for="(log, index) in lifecycleLog" :key="index" class="log-item">
+                                    <span class="log-time">{{ log.time }}</span>
+                                    <span class="log-hook">{{ log.hook }}</span>
+                                    <span class="log-message">{{ log.message }}</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="lifecycle-controls">
+                            <button @click="createComponent" class="btn btn-success">
+                                Crear Componente
+                            </button>
+                            <button @click="destroyComponent" class="btn btn-danger">
+                                Destruir Componente
+                            </button>
+                            <button @click="clearLifecycleLog" class="btn btn-secondary">
+                                Limpiar Log
+                            </button>
+                        </div>
+                        
+                        <div class="dynamic-component">
+                            <lifecycle-component 
+                                v-if="showLifecycleComponent"
+                                @hook:created="logLifecycleEvent('created', 'Componente creado')"
+                                @hook:mounted="logLifecycleEvent('mounted', 'Componente montado en DOM')"
+                                @hook:updated="logLifecycleEvent('updated', 'Componente actualizado')"
+                                @hook:destroyed="logLifecycleEvent('destroyed', 'Componente destruido')"
+                                :counter="lifecycleCounter"
+                            ></lifecycle-component>
+                        </div>
+                        
+                        <button 
+                            v-if="showLifecycleComponent"
+                            @click="lifecycleCounter++"
+                            class="btn btn-info"
+                        >
+                            Actualizar Componente ({{ lifecycleCounter }})
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 Vue 2 Demo - Mostrando las características principales de Vue.js 2</p>
+        </footer>
+    </div>
+
+    <script src="index.js"></script>
+</body>
+</html>
